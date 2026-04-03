@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playcode Invest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* --- GOOGLE MATERIAL 3 DARK THEME --- */
+        :root {
+            --md-sys-color-background: #131314;
+            --md-sys-color-on-background: #E3E3E3;
+            --md-sys-color-surface: #1E1F20;
+            --md-sys-color-surface-variant: #444746;
+            --md-sys-color-primary: #A8C7FA;
+            --md-sys-color-on-primary: #062E6F;
+            --md-sys-color-error: #F2B8B5;
+            --glass-bg: rgba(30, 31, 32, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow-elevation: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --btn-buy: linear-gradient(135deg, #FFD54F, #E53935);
+            --btn-invest: linear-gradient(135deg, #4CAF50, #2196F3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Google Sans', 'Inter', sans-serif; }
+        body { background-color: var(--md-sys-color-background); color: var(--md-sys-color-on-background); overflow-x: hidden; display: flex; height: 100vh; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--md-sys-color-background); }
+        ::-webkit-scrollbar-thumb { background: var(--md-sys-color-surface-variant); border-radius: 10px; }
+
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: var(--shadow-elevation); }
+        .btn { padding: 12px 24px; border-radius: 100px; border: none; font-weight: 500; font-size: 14px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+        .btn-primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .btn-buy { background: var(--btn-buy); color: white; font-weight: bold; }
+        .btn-invest { background: var(--btn-invest); color: white; font-weight: bold; }
+        .btn-outline { background: transparent; border: 1px solid var(--md-sys-color-surface-variant); color: var(--md-sys-color-primary); }
+        .btn-small { padding: 6px 12px; font-size: 12px; }
+
+        .input-box { width: 100%; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--md-sys-color-surface-variant); color: white; font-size: 16px; transition: 0.3s; }
+        .input-box:focus { border-color: var(--md-sys-color-primary); outline: none; background: rgba(0,0,0,0.4); }
+        label { display: block; margin-bottom: 6px; font-size: 13px; color: #aaa; padding-left: 4px; }
+
+        .screen { display: none; width: 100%; height: 100%; animation: fadeIn 0.4s ease; }
+        .screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        #auth-screen { justify-content: center; align-items: center; background: radial-gradient(circle at center, #1e2430 0%, #131314 100%); }
+        .auth-card { width: 100%; max-width: 480px; padding: 40px; }
+        .auth-title { font-size: 32px; font-weight: 700; margin-bottom: 8px; text-align: center; background: -webkit-linear-gradient(#fff, #aaa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .auth-subtitle { text-align: center; color: #888; margin-bottom: 32px; font-size: 14px; }
+        .step { display: none; }
+        .step.active { display: block; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(20px); opacity: 0;} to { transform: translateX(0); opacity: 1;} }
+
+        .sidebar { width: 280px; height: 100%; padding: 24px; border-right: 1px solid var(--glass-border); display: flex; flex-direction: column; background: var(--md-sys-color-surface); }
+        .profile-area { display: flex; align-items: center; gap: 16px; margin-bottom: 40px; }
+        .avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
+        .nav-item { padding: 16px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; color: #bbb; }
+        .nav-item:hover, .nav-item.active { background: rgba(168, 199, 250, 0.1); color: var(--md-sys-color-primary); }
+        
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        
+        .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+        .share-card { padding: 24px; cursor: pointer; transition: 0.3s; position: relative; overflow: hidden; }
+        .share-card:hover { transform: translateY(-5px); border-color: var(--md-sys-color-primary); }
+        .share-title { font-size: 20px; font-weight: 600; }
+        .share-price { font-size: 28px; font-weight: 700; margin: 12px 0; color: #fff; }
+        .share-return { font-size: 14px; padding: 4px 8px; border-radius: 8px; display: inline-block; }
+        .return-pos { background: rgba(76, 175, 80, 0.2); color: #4CAF50; }
+        .return-neg { background: rgba(244, 67, 54, 0.2); color: #F44336; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { width: 100%; max-width: 500px; padding: 32px; position: relative; max-height: 90vh; overflow-y: auto;}
+        .close-btn { position: absolute; top: 24px; right: 24px; background: none; border: none; color: white; cursor: pointer; }
+        .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--glass-border); }
+        .list-item { padding: 16px; border-radius: 12px; background: rgba(0,0,0,0.2); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--glass-border); }
+    </style>
+</head>
+<body>
+
+    <audio id="success-sound" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+
+    <div id="auth-screen" class="screen active">
+        <div class="auth-card glass-panel">
+            <h1 class="auth-title">Playcode Invest</h1>
+            <p class="auth-subtitle">Institutional Grade Ecosystem</p>
+            <div id="view-login" class="step active">
+                <label>Playcode Account No</label>
+                <input type="text" id="login-acc" class="input-box" placeholder="PL23XXXXXXXX">
+                <label>Forex Password</label>
+                <input type="password" id="login-pass" class="input-box" placeholder="••••••••">
+                <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="appLogic.login()">Sign In</button>
+                <p style="text-align:center; margin-top:20px; font-size:13px; color:#aaa;">New User? <a href="#" style="color:var(--md-sys-color-primary);" onclick="appLogic.switchAuthView('signup-1')">Create Account</a></p>
+            </div>
+            <div id="view-signup-1" class="step">
+                <label>Existing Playcode Account No (Optional)</label><input type="text" id="reg-ext-acc" class="input-box">
+                <label>SAR No</label><input type="text" id="reg-sar" class="input-box">
+                <label>Full Name</label><input type="text" id="reg-name" class="input-box">
+                <label>Date of Birth</label><input type="date" id="reg-dob" class="input-box">
+                <label>Full Address</label><input type="text" id="reg-addr" class="input-box">
+                <button class="btn btn-primary" style="width:100%" onclick="appLogic.validateSignupStep1()">Next --------></button>
+                <p style="text-align:center; margin-top:20px;"><a href="#" style="color:#aaa;" onclick="appLogic.switchAuthView('login')">Back to Login</a></p>
+            </div>
+            <div id="view-signup-2" class="step">
+                <label>Create Secure Password</label><input type="password" id="reg-pass" class="input-box">
+                <button class="btn btn-primary" style="width:100%" onclick="appLogic.generateAccount()">Generate Account No --------></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-screen" class="screen">
+        <div class="sidebar glass-panel" style="border-radius: 0 24px 24px 0;">
+            <div class="profile-area">
+                <div class="avatar" id="user-avatar">U</div>
+                <div><h3 id="user-name-display" style="font-size: 16px;">User Name</h3><p style="font-size: 12px; color: #aaa;" id="user-id-display">PL23...</p></div>
+            </div>
+            <div class="nav-item active" onclick="appLogic.nav('market', this)"><span class="material-symbols-outlined">trending_up</span> Market</div>
+            <div class="nav-item" onclick="appLogic.nav('portfolio', this)"><span class="material-symbols-outlined">pie_chart</span> My Shares & Invest</div>
+            <div class="nav-item" onclick="appLogic.nav('wallet', this)"><span class="material-symbols-outlined">account_balance_wallet</span> Playcode Wallet</div>
+            <div class="nav-item" onclick="appLogic.nav('withdraw', this)"><span class="material-symbols-outlined">payments</span> Withdrawal</div>
+            <div class="nav-item" onclick="appLogic.nav('history', this)"><span class="material-symbols-outlined">history</span> Transaction History</div>
+            <div class="nav-item" onclick="appLogic.nav('requests', this)"><span class="material-symbols-outlined">pending_actions</span> My Requests</div>
+            <div style="flex-grow: 1;"></div>
+            <div class="nav-item" style="color: var(--md-sys-color-error);" onclick="appLogic.logoutPrompt()"><span class="material-symbols-outlined">logout</span> Sign Out</div>
+        </div>
+        <div class="main-content">
+            <div class="top-bar">
+                <h1 style="font-size: 28px;" id="page-title">Welcome, <span id="welcome-name">User</span></h1>
+                <div class="glass-panel" style="padding: 12px 24px;">Wallet Bal: <strong style="color:var(--md-sys-color-primary);" id="top-wallet-bal">₹0.00</strong></div>
+            </div>
+            <div id="view-market"><div class="market-grid" id="market-container"></div></div>
+            <div id="view-portfolio" style="display:none;">
+                <h2>My Shares</h2><div id="portfolio-shares-list"></div>
+                <h2 style="margin-top: 40px;">My Investments</h2><div id="portfolio-invest-list"></div>
+            </div>
+            <div id="view-wallet" style="display:none;">
+                <div class="glass-panel" style="padding: 40px; text-align: center; max-width: 500px; margin: 0 auto;">
+                    <span class="material-symbols-outlined" style="font-size: 64px; color: var(--md-sys-color-primary);">account_balance</span>
+                    <h2 style="margin: 16px 0;">Current Balance: <span id="main-wallet-bal">₹0.00</span></h2>
+                    <button class="btn btn-primary" style="margin: 0 auto;" onclick="appLogic.openModal('add-money-modal')">Add Money</button>
+                </div>
+            </div>
+            <div id="view-withdraw" style="display:none; max-width: 500px;">
+                <div class="glass-panel" style="padding: 32px;">
+                    <h3>Withdraw Funds</h3><p style="color: #aaa; font-size: 13px; margin-bottom: 20px;">18% GST will be deducted.</p>
+                    <label>Amount (₹)</label><input type="number" id="withdraw-amount" class="input-box">
+                    <label>Confirm Password</label><input type="password" id="withdraw-pass" class="input-box">
+                    <button class="btn btn-primary" style="width: 100%;" onclick="appLogic.submitWithdraw()">Send Request</button>
+                </div>
+            </div>
+            <div id="view-history" style="display:none;"><h2>Transaction History</h2><div id="history-list" style="margin-top:16px;"></div></div>
+            <div id="view-requests" style="display:none;"><h2>My Pending/Completed Requests</h2><div id="request-list" style="margin-top:16px;"></div></div>
+        </div>
+    </div>
+
+    <div id="admin-screen" class="screen">
+        <div class="sidebar glass-panel" style="border-radius: 0 24px 24px 0;">
+            <h2>Admin Panel</h2><p style="color:#aaa; font-size:12px; margin-bottom: 20px;">Playcode India</p>
+            <div class="nav-item active" onclick="adminLogic.nav('admin-view-market', this)">Listed Shares</div>
+            <div class="nav-item" onclick="adminLogic.nav('admin-view-users', this)">User Wallets</div>
+            <div class="nav-item" onclick="adminLogic.nav('admin-view-requests', this)">User Requests</div>
+            <div style="flex-grow: 1;"></div>
+            <div class="nav-item" style="color: var(--md-sys-color-error);" onclick="appLogic.logoutPrompt()">Exit Admin</div>
+        </div>
+        <div class="main-content">
+            <h1>Admin Dashboard</h1>
+            <div id="admin-view-market">
+                <button class="btn btn-primary" style="margin: 20px 0;" onclick="appLogic.openModal('add-share-modal')">+ Add New Share</button>
+                <div id="admin-shares-list"></div>
+            </div>
+            <div id="admin-view-users" style="display:none;">
+                <h2 style="margin: 20px 0;">User Management</h2>
+                <div id="admin-users-list"></div>
+            </div>
+            <div id="admin-view-requests" style="display:none;">
+                <h2 style="margin: 20px 0;">Pending Requests</h2>
+                <div id="admin-requests-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="share-detail-modal">
+        <div class="modal-content glass-panel fade-in">
+            <button class="close-btn" onclick="appLogic.closeModals()"><span class="material-symbols-outlined">close</span></button>
+            <h2 id="modal-share-title" style="margin-bottom: 20px;">Share Name</h2>
+            <div class="detail-row"><span>Manager:</span> <strong id="modal-manager"></strong></div>
+            <div class="detail-row"><span>Owner:</span> <strong id="modal-owner"></strong></div>
+            <div class="detail-row"><span>Largest Shareholder:</span> <strong id="modal-shareholder"></strong></div>
+            <div class="detail-row"><span>Yesterday Price:</span> <strong id="modal-yest"></strong></div>
+            <div class="detail-row"><span>Current Price:</span> <strong id="modal-curr"></strong></div>
+            <div class="detail-row"><span>Avg Return / Day:</span> <strong id="modal-return"></strong></div>
+            <div style="display: flex; gap: 16px; margin-top: 32px;">
+                <button class="btn btn-buy" style="flex:1;" onclick="appLogic.openTradeModal('buy')">Buy Share</button>
+                <button class="btn btn-invest" style="flex:1;" onclick="appLogic.openTradeModal('invest')">Invest</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="trade-modal">
+        <div class="modal-content glass-panel fade-in" style="text-align: center;">
+            <button class="close-btn" onclick="appLogic.closeModals()"><span class="material-symbols-outlined">close</span></button>
+            <h2 id="trade-title" style="margin-bottom: 24px;">Execute Trade</h2>
+            <div id="trade-step-1" class="step active">
+                <div id="buy-input-area" style="display:none;">
+                    <label style="text-align:left;">Quantity</label><input type="number" id="trade-qty" class="input-box" value="1" oninput="appLogic.calcTrade()">
+                    <p style="text-align:left; color:#aaa; margin-bottom: 16px;">Total: ₹<span id="trade-calc-total">0</span></p>
+                </div>
+                <div id="invest-input-area" style="display:none;">
+                    <label style="text-align:left;">Invest Amount (Min ₹10)</label><input type="number" id="trade-invest-amt" class="input-box" placeholder="10">
+                </div>
+                <button class="btn btn-primary" style="width:100%" onclick="appLogic.nextTradeStep()">Next --------></button>
+            </div>
+            <div id="trade-step-2" class="step">
+                <h3 style="margin-bottom: 20px;">Payment Method</h3>
+                </div>
+                <div class="list-item" style="cursor:pointer;" onclick="appLogic.executePayment('wallet')">
+                    <div><strong>Playcode Wallet</strong><br><small style="color:#aaa;">Bal: ₹<span id="trade-wallet-bal">0</span></small></div><span class="material-symbols-outlined">account_balance_wallet</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="add-money-modal">
+        <div class="modal-content glass-panel fade-in">
+            <button class="close-btn" onclick="appLogic.closeModals()"><span class="material-symbols-outlined">close</span></button>
+            <h2>Add Money</h2>
+            <label>Amount (₹)</label><input type="number" id="add-money-amt" class="input-box">
+            <label>Transaction No</label><input type="text" id="add-money-tx" class="input-box">
+            <button class="btn btn-primary" style="width:100%; margin-top: 10px;" onclick="appLogic.submitAddMoney()">Request</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="add-share-modal">
+        <div class="modal-content glass-panel fade-in">
+            <button class="close-btn" onclick="appLogic.closeModals()"><span class="material-symbols-outlined">close</span></button>
+            <h2>Add New Share</h2>
+            <input type="text" id="as-name" class="input-box" placeholder="Share Name">
+            <input type="text" id="as-manager" class="input-box" placeholder="Manager Name">
+            <input type="number" id="as-sh" class="input-box" placeholder="Largest Shareholder (%)">
+            <input type="text" id="as-owner" class="input-box" placeholder="Owner">
+            <input type="number" id="as-curr" class="input-box" placeholder="Current Price">
+            <input type="number" id="as-yest" class="input-box" placeholder="Yesterday Price">
+            <input type="number" id="as-ret" class="input-box" placeholder="Return (%)">
+            <button class="btn btn-primary" style="width: 100%;" onclick="adminLogic.addShare()">Publish</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, get, child, update, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC7IbGCGFWzieGOGlVH4GDa-njiSS0GzX4",
+            authDomain: "playcodeinvest.firebaseapp.com",
+            databaseURL: "https://playcodeinvest-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "playcodeinvest",
+            storageBucket: "playcodeinvest.firebasestorage.app",
+            messagingSenderId: "106525732255",
+            appId: "1:106525732255:web:8651c0023330de049b61aa"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let currentUser = null;
+        let globalShares = {};
+        let selectedShareId = null;
+        let tradeType = null;
+
+        window.appLogic = {
+            switchAuthView: (view) => {
+                document.querySelectorAll('#auth-screen .step').forEach(el => el.classList.remove('active'));
+                document.getElementById(`view-${view}`).classList.add('active');
+            },
+            nav: (viewId, element) => {
+                document.querySelectorAll('#dashboard-screen .nav-item').forEach(el => el.classList.remove('active'));
+                if(element) element.classList.add('active');
+                ['market', 'portfolio', 'wallet', 'withdraw', 'history', 'requests'].forEach(v => {
+                    document.getElementById(`view-${v}`).style.display = 'none';
+                });
+                document.getElementById(`view-${viewId}`).style.display = 'block';
+            },
+            validateSignupStep1: () => { appLogic.switchAuthView('signup-2'); },
+            generateAccount: async () => {
+                const pass = document.getElementById('reg-pass').value;
+                const newAccNo = "PL23" + Math.floor(100000 + Math.random() * 900000);
+                const userData = {
+                    name: document.getElementById('reg-name').value || "New User",
+                    password: pass, wallet: 0, shares: {}, history: {}, requests: {}
+                };
+                await set(ref(db, `users/${newAccNo}`), userData);
+                Swal.fire('Created!', `ID: ${newAccNo}`, 'success').then(() => {
+                    document.getElementById('login-acc').value = newAccNo;
+                    appLogic.switchAuthView('login');
+                });
+            },
+            login: async () => {
+                const acc = document.getElementById('login-acc').value;
+                const pass = document.getElementById('login-pass').value;
+                if(acc === "Admin@playcodeindia" && pass === "PC15836215") {
+                    document.getElementById('auth-screen').classList.remove('active');
+                    document.getElementById('admin-screen').classList.add('active');
+                    adminLogic.init(); return;
+                }
+                const snapshot = await get(child(ref(db), `users/${acc}`));
+                if (snapshot.exists() && snapshot.val().password === pass) {
+                    document.getElementById('auth-screen').classList.remove('active');
+                    document.getElementById('dashboard-screen').classList.add('active');
+                    
+                    // REAL-TIME LISTENER FOR USER DATA
+                    onValue(ref(db, `users/${acc}`), (snap) => {
+                        currentUser = { id: acc, ...snap.val() };
+                        document.getElementById('welcome-name').innerText = currentUser.name;
+                        document.getElementById('user-name-display').innerText = currentUser.name;
+                        document.getElementById('user-id-display').innerText = currentUser.id;
+                        document.getElementById('user-avatar').innerText = currentUser.name.charAt(0).toUpperCase();
+                        appLogic.updateWalletDisplay();
+                        appLogic.renderPortfolio();
+                        appLogic.renderHistory();
+                        appLogic.renderRequests();
+                    });
+
+                    onValue(ref(db, 'market/shares'), (snap) => {
+                        globalShares = snap.val() || {};
+                        appLogic.renderMarket();
+                        appLogic.renderPortfolio(); // update live P/L
+                    });
+                } else { Swal.fire('Error', 'Invalid Credentials', 'error'); }
+            },
+            logoutPrompt: () => { location.reload(); },
+            
+            // UI Updaters
+            updateWalletDisplay: () => {
+                const bal = parseFloat(currentUser.wallet || 0).toFixed(2);
+                document.getElementById('top-wallet-bal').innerText = `₹${bal}`;
+                document.getElementById('main-wallet-bal').innerText = `₹${bal}`;
+                document.getElementById('trade-wallet-bal').innerText = bal;
+            },
+            renderMarket: () => {
+                const container = document.getElementById('market-container');
+                container.innerHTML = '';
+                Object.entries(globalShares).forEach(([id, s]) => {
+                    const retClass = s.return >= 0 ? 'return-pos' : 'return-neg';
+                    container.innerHTML += `<div class="share-card glass-panel" onclick="appLogic.openShareDetails('${id}')">
+                        <div class="share-title">${s.name}</div><div class="share-price">₹${s.currentPrice}</div>
+                        <div class="share-return ${retClass}">${s.return}%</div></div>`;
+                });
+            },
+            renderPortfolio: () => {
+                const sList = document.getElementById('portfolio-shares-list');
+                sList.innerHTML = '';
+                if(currentUser.shares) {
+                    Object.entries(currentUser.shares).forEach(([id, data]) => {
+                        const mktPrice = globalShares[id] ? globalShares[id].currentPrice : data.purchasePrice;
+                        const pl = (mktPrice - data.purchasePrice) * data.qty;
+                        sList.innerHTML += `<div class="list-item">
+                            <div><strong>${data.name}</strong> (${data.qty})<br><small>Bought: ₹${data.purchasePrice} | Cur: ₹${mktPrice}</small></div>
+                            <div style="text-align:right;"><span class="${pl>=0?'return-pos':'return-neg'}">P/L: ₹${pl.toFixed(2)}</span>
+                            <button class="btn btn-outline btn-small" style="margin-top:8px;" onclick="appLogic.sellShare('${id}', ${data.qty}, ${mktPrice})">Sell</button></div></div>`;
+                    });
+                } else { sList.innerHTML = "<p>No shares owned.</p>"; }
+            },
+            renderHistory: () => {
+                const list = document.getElementById('history-list');
+                list.innerHTML = '';
+                if(currentUser.history) {
+                    Object.values(currentUser.history).reverse().forEach(h => {
+                        list.innerHTML += `<div class="list-item"><div><strong>${h.title}</strong><br><small>${h.date}</small></div><strong>${h.amount}</strong></div>`;
+                    });
+                } else { list.innerHTML = "<p>No transactions yet.</p>"; }
+            },
+            renderRequests: () => {
+                const list = document.getElementById('request-list');
+                list.innerHTML = '';
+                if(currentUser.requests) {
+                    Object.values(currentUser.requests).reverse().forEach(r => {
+                        const col = r.status === 'Approved' ? '#81c995' : (r.status === 'Rejected' ? '#f28b82' : '#fbbc04');
+                        list.innerHTML += `<div class="list-item"><div><strong>${r.type} - ₹${r.amount}</strong></div><strong style="color:${col}">${r.status}</strong></div>`;
+                    });
+                } else { list.innerHTML = "<p>No requests found.</p>"; }
+            },
+
+            // Trade Logic
+            openModals: (id) => document.getElementById(id).classList.add('active'),
+            closeModals: () => { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); document.getElementById('trade-step-1').classList.add('active'); document.getElementById('trade-step-2').classList.remove('active'); },
+            openModal: (id) => document.getElementById(id).classList.add('active'),
+            openShareDetails: (id) => {
+                selectedShareId = id; const s = globalShares[id];
+                document.getElementById('modal-share-title').innerText = s.name; document.getElementById('modal-curr').innerText = `₹${s.currentPrice}`;
+                appLogic.openModal('share-detail-modal');
+            },
+            openTradeModal: (type) => {
+                appLogic.closeModals(); tradeType = type;
+                document.getElementById('buy-input-area').style.display = type==='buy'?'block':'none';
+                document.getElementById('invest-input-area').style.display = type==='invest'?'block':'none';
+                if(type==='buy') appLogic.calcTrade();
+                appLogic.openModal('trade-modal');
+            },
+            calcTrade: () => { document.getElementById('trade-calc-total').innerText = (document.getElementById('trade-qty').value * globalShares[selectedShareId].currentPrice).toFixed(2); },
+            nextTradeStep: () => { document.getElementById('trade-step-1').classList.remove('active'); document.getElementById('trade-step-2').classList.add('active'); },
+            executePayment: async (method) => {
+                const s = globalShares[selectedShareId]; let cost = 0; let logTitle = "";
+                const qty = parseInt(document.getElementById('trade-qty').value);
+                if(tradeType === 'buy') { cost = qty * s.currentPrice; logTitle = `Bought ${qty} ${s.name}`; } 
+                else { cost = parseFloat(document.getElementById('trade-invest-amt').value); logTitle = `Invested in ${s.name}`; }
+
+                if(method === 'wallet' && currentUser.wallet < cost) return Swal.fire('Error', 'Insufficient Balance', 'error');
+                
+                let updates = {};
+                if(method === 'wallet') updates[`users/${currentUser.id}/wallet`] = currentUser.wallet - cost;
+                if(tradeType === 'buy') updates[`users/${currentUser.id}/shares/${selectedShareId}`] = { name: s.name, qty: qty, purchasePrice: s.currentPrice };
+                
+                // Add to History
+                updates[`users/${currentUser.id}/history/${Date.now()}`] = { title: logTitle, amount: `-₹${cost}`, date: new Date().toLocaleString() };
+
+                await update(ref(db), updates);
+                document.getElementById('success-sound').play();
+                Swal.fire('DONE', 'Trade Executed', 'success'); appLogic.closeModals();
+            },
+            sellShare: async (id, qty, mktPrice) => {
+                const { value: p } = await Swal.fire({ title: 'Enter Password', input: 'password' });
+                if(p !== currentUser.password) return;
+                const total = qty * mktPrice;
+                let updates = {};
+                updates[`users/${currentUser.id}/wallet`] = currentUser.wallet + total;
+                updates[`users/${currentUser.id}/shares/${id}`] = null;
+                updates[`users/${currentUser.id}/history/${Date.now()}`] = { title: `Sold ${globalShares[id].name}`, amount: `+₹${total}`, date: new Date().toLocaleString() };
+                await update(ref(db), updates);
+                document.getElementById('success-sound').play(); Swal.fire('Sold', `+₹${total} added to wallet`, 'success');
+            },
+
+            // Requests
+            submitAddMoney: async () => {
+                const amt = document.getElementById('add-money-amt').value; const tx = document.getElementById('add-money-tx').value;
+                const reqId = Date.now();
+                await set(ref(db, `adminRequests/${reqId}`), { userId: currentUser.id, type: 'Add Money', amount: amt, txNo: tx, status: 'Pending' });
+                await set(ref(db, `users/${currentUser.id}/requests/${reqId}`), { type: 'Add Money', amount: amt, status: 'Pending' });
+                Swal.fire('Sent', 'Request sent to admin', 'success'); appLogic.closeModals();
+            },
+            submitWithdraw: async () => {
+                const amt = parseFloat(document.getElementById('withdraw-amount').value);
+                if(document.getElementById('withdraw-pass').value !== currentUser.password || amt > currentUser.wallet) return Swal.fire('Error', 'Invalid details or balance', 'error');
+                const finalAmt = amt - (amt * 0.18);
+                const reqId = Date.now();
+                let updates = {};
+                updates[`users/${currentUser.id}/wallet`] = currentUser.wallet - amt; // deduct instantly
+                updates[`adminRequests/${reqId}`] = { userId: currentUser.id, type: 'Withdraw', amount: finalAmt, gross: amt, status: 'Pending' };
+                updates[`users/${currentUser.id}/requests/${reqId}`] = { type: 'Withdraw', amount: finalAmt, status: 'Pending' };
+                await update(ref(db), updates);
+                document.getElementById('success-sound').play(); Swal.fire('Sent', `Requested ₹${finalAmt} (after GST)`, 'success');
+            }
+        };
+
+        // --- ADMIN LOGIC ---
+        window.adminLogic = {
+            nav: (viewId, element) => {
+                document.querySelectorAll('#admin-screen .nav-item').forEach(el => el.classList.remove('active'));
+                element.classList.add('active');
+                ['admin-view-market', 'admin-view-users', 'admin-view-requests'].forEach(v => {
+                    document.getElementById(v).style.display = 'none';
+                });
+                document.getElementById(viewId).style.display = 'block';
+            },
+            init: () => {
+                // Live Market Data
+                onValue(ref(db, 'market/shares'), (snap) => {
+                    const list = document.getElementById('admin-shares-list'); list.innerHTML = '';
+                    Object.entries(snap.val() || {}).forEach(([id, s]) => {
+                        list.innerHTML += `<div class="list-item"><div><strong>${s.name}</strong><br><small>₹${s.currentPrice} | Ret: ${s.return}%</small></div>
+                            <button class="btn btn-outline btn-small" onclick="adminLogic.removeShare('${id}', ${s.currentPrice})">Remove/Refund</button></div>`;
+                    });
+                });
+                // Live Users Data
+                onValue(ref(db, 'users'), (snap) => {
+                    const list = document.getElementById('admin-users-list'); list.innerHTML = '';
+                    Object.entries(snap.val() || {}).forEach(([id, u]) => {
+                        list.innerHTML += `<div class="list-item"><div><strong>${u.name}</strong> (${id})<br><small>Wallet: ₹${u.wallet}</small></div>
+                            <button class="btn btn-primary btn-small" onclick="adminLogic.editWallet('${id}', ${u.wallet})">Edit Bal</button></div>`;
+                    });
+                });
+                // Live Requests Data
+                onValue(ref(db, 'adminRequests'), (snap) => {
+                    const list = document.getElementById('admin-requests-list'); list.innerHTML = '';
+                    Object.entries(snap.val() || {}).forEach(([id, r]) => {
+                        if(r.status === 'Pending') {
+                            list.innerHTML += `<div class="list-item"><div><strong>${r.userId}</strong> - ${r.type}<br><small>Amt: ₹${r.amount} | TX: ${r.txNo||'N/A'}</small></div>
+                                <div><button class="btn btn-invest btn-small" onclick="adminLogic.approveReq('${id}', '${r.userId}', ${r.amount}, '${r.type}')">Approve</button>
+                                <button class="btn btn-buy btn-small" style="margin-top:4px;" onclick="adminLogic.rejectReq('${id}', '${r.userId}', ${r.amount}, '${r.type}', ${r.gross||0})">Reject</button></div></div>`;
+                        }
+                    });
+                });
+            },
+            addShare: async () => {
+                const s = { name: document.getElementById('as-name').value, currentPrice: document.getElementById('as-curr').value, return: document.getElementById('as-ret').value };
+                await push(ref(db, 'market/shares'), s); appLogic.closeModals(); Swal.fire('Added', '', 'success');
+            },
+            editWallet: async (uid, curBal) => {
+                const { value: amt } = await Swal.fire({ title: 'Set New Balance', input: 'number', inputValue: curBal });
+                if(amt) await update(ref(db), { [`users/${uid}/wallet`]: parseFloat(amt) });
+            },
+            approveReq: async (reqId, uid, amt, type) => {
+                let updates = {};
+                updates[`adminRequests/${reqId}/status`] = 'Approved';
+                updates[`users/${uid}/requests/${reqId}/status`] = 'Approved';
+                updates[`users/${uid}/history/${Date.now()}`] = { title: `${type} Approved`, amount: `+₹${amt}`, date: new Date().toLocaleString() };
+                
+                if(type === 'Add Money') {
+                    const uSnap = await get(ref(db, `users/${uid}/wallet`));
+                    updates[`users/${uid}/wallet`] = parseFloat(uSnap.val() || 0) + parseFloat(amt);
+                }
+                await update(ref(db), updates); Swal.fire('Approved', '', 'success');
+            },
+            rejectReq: async (reqId, uid, amt, type, gross) => {
+                let updates = {};
+                updates[`adminRequests/${reqId}/status`] = 'Rejected';
+                updates[`users/${uid}/requests/${reqId}/status`] = 'Rejected';
+                if(type === 'Withdraw') {
+                    // Refund gross amount if withdrawal is rejected
+                    const uSnap = await get(ref(db, `users/${uid}/wallet`));
+                    updates[`users/${uid}/wallet`] = parseFloat(uSnap.val() || 0) + parseFloat(gross);
+                }
+                await update(ref(db), updates); Swal.fire('Rejected', '', 'info');
+            }
+        };
+    </script>
+</body>
+</html>
